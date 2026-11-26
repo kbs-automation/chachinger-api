@@ -62,3 +62,6 @@ class PlayStateResponse(ResponseModel):
     result_type: str | None
     win_amount: MoneyOut
     current_balance: MoneyOut
+    # Present when a checkpoint is pending / needs_review (restore after restart).
+    pending_checkpoint: dict | None = None
+    poor_count: int = 0

@@ -61,6 +61,10 @@ class Play(Base):
     confirmed_press: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     confirmed_max: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     confirmed_below_base: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    # Settled opening balance of this play (checkpoint B0). Set at Begin Play.
+    opening_balance: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    # Running poor-recovery counter for checkpoints (reset on pass / new play).
+    poor_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     active_postures: Mapped[str] = mapped_column(
         String(40), nullable=False, default=ALL_POSTURES, server_default=ALL_POSTURES
     )

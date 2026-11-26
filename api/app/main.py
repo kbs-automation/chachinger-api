@@ -14,7 +14,7 @@ from app.core.db import engine
 from app.core.metrics import latency
 from app.core.redis import close_redis
 from app.core.security import check_admin_secret, rsa_keys
-from app.routers import admin, auth, billing, modes, plays, sessions, spins, users
+from app.routers import admin, auth, billing, checkpoints, modes, plays, sessions, spins, users
 from app.services.errors import DomainError
 
 API_PREFIX = "/api/v1"
@@ -79,6 +79,7 @@ for r in (
     sessions.router,
     plays.router,
     spins.router,
+    checkpoints.router,
     modes.router,
     users.router,
     billing.router,

@@ -111,6 +111,8 @@ async def start_play(
         confirmed_press=press,
         confirmed_max=max_bet,
         confirmed_below_base=below_base,
+        opening_balance=session.current_balance,
+        poor_count=0,
         active_postures=postures.to_column(active),
         status="active",
     )

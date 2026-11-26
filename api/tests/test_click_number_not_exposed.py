@@ -11,6 +11,12 @@ from tests.helpers import (
 )
 
 ADMIN_SCHEMAS_WITH_CLICK_DATA = {"AdminSpinOut", "AdminPlayOut", "LiveSessionOut", "AdminModeOut"}
+# Checkpoint governor intentionally surfaces schedule click (32/48/…) per API contract.
+CHECKPOINT_SCHEMAS_WITH_CLICK = {
+    "CheckpointGetResponse",
+    "CheckpointSubmitResponse",
+    "CheckpointSubmitRequest",
+}
 
 
 async def test_spin_responses_never_contain_click_keys(client):
@@ -54,7 +60,7 @@ async def test_other_user_endpoints_hide_click_number(client):
 async def test_openapi_user_schemas_do_not_declare_click_number(client):
     schemas = (await client.get("/openapi.json")).json()["components"]["schemas"]
     for name, schema in schemas.items():
-        if name in ADMIN_SCHEMAS_WITH_CLICK_DATA:
+        if name in ADMIN_SCHEMAS_WITH_CLICK_DATA or name in CHECKPOINT_SCHEMAS_WITH_CLICK:
             continue
         props = schema.get("properties", {})
         assert "click_number" not in props, name

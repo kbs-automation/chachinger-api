@@ -34,7 +34,11 @@ async def load_owned_play(
 
 
 async def play_state(db: AsyncSession, play: Play, session: GameSession) -> PlayStateResponse:
+    from app.services import checkpoint as checkpoint_svc
+
     posture, bet = await engine.upcoming_bet(db, play, session)
+    cp_state = await checkpoint_svc.get_checkpoint_state(db, play)
+    pending = cp_state if cp_state.get("pending") else None
     return PlayStateResponse(
         play_id=play.id,
         status=play.status,
@@ -46,6 +50,8 @@ async def play_state(db: AsyncSession, play: Play, session: GameSession) -> Play
         result_type=play.result_type,
         win_amount=play.win_amount,
         current_balance=session.current_balance,
+        pending_checkpoint=pending,
+        poor_count=play.poor_count,
     )
 
 

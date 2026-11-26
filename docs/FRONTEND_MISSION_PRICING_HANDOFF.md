@@ -77,7 +77,9 @@ Details in the contract doc.
 
 ## Checkpoints
 
-Still a **separate** workstream. Planned route cards ≠ checkpoint actuals. Do not remove any existing Mission safety/Hard Exit behavior while adopting these cards.
+Separate workstream (does not change Mission pricing or BELOW BASE).  
+Draft API + FE coordination: [CHECKPOINT_API_CONTRACT.md](./CHECKPOINT_API_CONTRACT.md), [FRONTEND_CHECKPOINT_REPLY.md](./FRONTEND_CHECKPOINT_REPLY.md).  
+Planned route cards ≠ checkpoint actuals. Do not remove any existing Mission safety/Hard Exit behavior while adopting Mission pricing cards.
 
 ---
 

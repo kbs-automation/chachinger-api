@@ -132,6 +132,18 @@ async def _hard_exit(db: AsyncSession, play: Play, session: GameSession) -> None
     session.execution_grade = await compute_execution_grade(db, session)
 
 
+async def hard_exit_play(
+    db: AsyncSession,
+    play: Play,
+    session: GameSession,
+    *,
+    reason: str = "hard_exit",
+) -> None:
+    """Public hard-exit used by checkpoint HARD EXIT and route-end settlement."""
+    _ = reason  # reserved for audit/logging
+    await _hard_exit(db, play, session)
+
+
 def _require_active(play: Play, session: GameSession) -> None:
     if session.status != "active":
         raise DomainError(409, "session_not_active", "Session is not active")
@@ -141,6 +153,9 @@ def _require_active(play: Play, session: GameSession) -> None:
 
 async def process_spin(db: AsyncSession, play: Play, session: GameSession) -> SpinOutcome:
     _require_active(play, session)
+    from app.services import checkpoint as checkpoint_svc
+
+    await checkpoint_svc.require_no_open_checkpoint(db, play)
     next_click = play.total_clicks + 1
     if next_click > play.click_cap:
         await _hard_exit(db, play, session)
@@ -232,6 +247,12 @@ async def submit_result(
     if spin.click_number >= play.click_cap:
         await _hard_exit(db, play, session)
         return ResultOutcome(False, win, multiplier, "hard_exit")
+
+    from app.services import checkpoint as checkpoint_svc
+
+    await checkpoint_svc.maybe_open_after_result(
+        db, play, session, click=spin.click_number, qualifying=False
+    )
     return ResultOutcome(False, win, multiplier, "continue")
 
 
