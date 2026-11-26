@@ -210,7 +210,8 @@ async def test_versioned_correction_recalculates_downstream(client: AsyncClient)
         play_row = await db.get(Play, UUID(play_id))
         assert play_row is not None
         assert play_row.poor_count == 1
-        assert play_row.status == "active"  # hard exit cleared by correction
+        # Hard Exit remains terminal until client approves item 21 (no restore to active).
+        assert play_row.status == "hard_exit"
 
     # Idempotent replay of same correction key
     replay = await client.post(

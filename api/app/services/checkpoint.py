@@ -318,19 +318,9 @@ async def _sync_play_after_chain(
             await engine_svc.hard_exit_play(db, play, session, reason="checkpoint_hard_exit")
         return
 
-    # Correction may clear a checkpoint-driven hard exit when endpoint not reached.
-    if (
-        play.status == "hard_exit"
-        and play.result_type == "hard_exit"
-        and play.total_clicks < play.click_cap
-    ):
-        play.status = "active"
-        play.result_type = None
-        play.ended_at = None
-        if session.status == "hard_exit":
-            session.status = "active"
-            session.ended_at = None
-            session.execution_grade = None
+    # Hard Exit is terminal until client approves item 21 (workbook CP09 / ES15).
+    # Versioned corrections may recalculate decisions for audit, but must NOT restore
+    # a hard-exited play/session to active.
 
 
 async def _refresh_open_anchor(db: AsyncSession, play: Play) -> None:

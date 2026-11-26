@@ -151,17 +151,19 @@ Route / safety overrides may still force Hard Exit with explicit `reason_code` (
 
 ### Discovery / restore
 
-- After the due click’s spin **result** (including qualifying win/bonus) is posted → create/update **pending** (unless endpoint/BK17 says no continuation checkpoint).  
+- **Runtime today:** after the due click’s spin **result** on a **non-qualifying continue** path → create **pending** (unless endpoint/BK17 says no continuation checkpoint).  
+- Qualifying win/bonus ends the play (`next_play`) → **no** continuation checkpoint is opened.  
+- Opening timing may change after the client’s approved decision; docs will be re-aligned then.  
 - `GET /plays/{id}/checkpoint` returns pending / needs_review / none.  
 - Session/play restore includes `pending_checkpoint` after app restart.  
 - `POST .../spins` while `pending` or `needs_review` → **`409 checkpoint_required`** (or `checkpoint_needs_review`).
 
-### Qualifying win / bonus on checkpoint click
+### Qualifying win / bonus on checkpoint click (runtime today)
 
 1. Register spin and submit result as today.  
-2. Server posts wager + result.  
-3. **Then** checkpoint pending (if required by schedule and endpoint rules).  
-4. Recovery uses **B** / **C** after that settlement.
+2. Qualifying (≥10x or bonus) → play completes / `redirect: next_play`.  
+3. **No** continuation checkpoint is created for that ended play.  
+4. Non-qualifying continue on a due click (with result posted) → pending checkpoint; recovery uses settled **B** / **C** after that settlement.
 
 ### Manual exit
 
@@ -217,7 +219,7 @@ Route / safety overrides may still force Hard Exit with explicit `reason_code` (
   "route_end_click": 70,
   "click_cap": 70,
   "required_fields": ["settled_balance", "actual_coin_in_cumulative"],
-  "optional_fields": ["deposits", "withdrawals", "balance_adjustments"],
+  "optional_fields": ["deposits", "withdrawals", "interval_deposits", "interval_withdrawals"],
   "message": "Checkpoint due after click 32."
 }
 ```
@@ -232,7 +234,7 @@ Route / safety overrides may still force Hard Exit with explicit `reason_code` (
 }
 ```
 
-### GET / POST — needs review (coin-in mismatch)
+### GET — needs review (coin-in mismatch)
 
 ```json
 {
@@ -249,12 +251,32 @@ Route / safety overrides may still force Hard Exit with explicit `reason_code` (
 }
 ```
 
+### POST — needs review (same mismatch; both fields set)
+
+```json
+{
+  "status": "needs_review",
+  "outcome": "needs_review",
+  "checkpoint_id": "…",
+  "click_number": 32,
+  "review_code": "coin_in_mismatch",
+  "recorded_coin_in": 160.0,
+  "submitted_coin_in": 175.0,
+  "tolerance": 0.01,
+  "spins_blocked": true,
+  "R": null,
+  "RI": null,
+  "C": null,
+  "message": "CHECK-IN NEEDS REVIEW. Hold clearance until resolved."
+}
+```
+
 ### POST — submit request
 
 ```json
 {
   "checkpoint_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "settled_balance": 920.0,
+  "settled_balance": 948.0,
   "actual_coin_in_cumulative": 160.0,
   "deposits": 0.0,
   "withdrawals": 0.0,
@@ -266,6 +288,10 @@ Within $0.01 of `recorded_coin_in`, server uses **recorded** total as **C** for 
 
 ### POST — CONTINUE (R ≥ 65%; poor_count reset to 0)
 
+Correct arithmetic for the sample:  
+`R = (B − B0 − D + W + C) / C = (948 − 1000 − 0 + 0 + 160) / 160 = 0.675`.  
+(An earlier draft used `B = 920`, which yields `0.50` → WATCH–CONTINUE, not CONTINUE.)
+
 ```json
 {
   "status": "committed",
@@ -273,7 +299,7 @@ Within $0.01 of `recorded_coin_in`, server uses **recorded** total as **C** for 
   "click_number": 32,
   "outcome": "continue",
   "B0": 1000.0,
-  "B": 920.0,
+  "B": 948.0,
   "C": 160.0,
   "D": 0.0,
   "W": 0.0,

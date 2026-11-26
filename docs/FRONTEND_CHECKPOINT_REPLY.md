@@ -1,8 +1,8 @@
-# Checkpoint contract — consolidated for final review
+# Checkpoint — share with Flutter
 
-Client clarifications are incorporated in:
+**Handoff (use this):** [FRONTEND_CHECKPOINT_HANDOFF.md](./FRONTEND_CHECKPOINT_HANDOFF.md)
 
-**`docs/CHECKPOINT_API_CONTRACT.md`**
+Shipped on `chachinger-api` `main` (needs migration **`0009`**).  
+Full rules: [CHECKPOINT_API_CONTRACT.md](./CHECKPOINT_API_CONTRACT.md).
 
-Flutter: keep checkpoint UI unchanged until this contract is **approved and frozen**, then use staging samples.  
 Mission Route Pricing and BELOW BASE remain unchanged.
