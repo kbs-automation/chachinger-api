@@ -47,6 +47,7 @@ async def play_state(db: AsyncSession, play: Play, session: GameSession) -> Play
         play_progress_pct=engine.progress_pct(play.total_clicks, play.click_cap),
         play_number=play.play_number,
         cycle_number=play.cycle_number,
+        click_cap=play.click_cap,
         result_type=play.result_type,
         win_amount=play.win_amount,
         current_balance=session.current_balance,

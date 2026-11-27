@@ -83,7 +83,9 @@ async def get_session(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> SessionOut:
-    return to_session_out(await session_service.get_owned_session(db, user, session_id))
+    session = await session_service.get_owned_session(db, user, session_id)
+    active = await play_tracker.active_play(db, session.id)
+    return to_session_out(session, active_play_id=active.id if active else None)
 
 
 @router.delete("/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -221,7 +223,7 @@ async def end_session(
     active = await play_tracker.active_play(db, session.id)
     await engine.end_session_manually(db, session, active)
     await db.commit()
-    return to_session_out(session)
+    return to_session_out(session, active_play_id=None)
 
 
 @router.get("", response_model=Page[SessionOut])
@@ -235,6 +237,8 @@ async def list_sessions(
     db: AsyncSession = Depends(get_db),
 ) -> Page[SessionOut]:
     rows, total = await session_service.list_sessions(db, user, page, page_size, status_filter)
-    return Page[SessionOut](
-        items=[to_session_out(s) for s in rows], total=total, page=page, page_size=page_size
-    )
+    items: list[SessionOut] = []
+    for s in rows:
+        active = await play_tracker.active_play(db, s.id) if s.status == "active" else None
+        items.append(to_session_out(s, active_play_id=active.id if active else None))
+    return Page[SessionOut](items=items, total=total, page=page, page_size=page_size)

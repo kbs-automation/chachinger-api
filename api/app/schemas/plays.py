@@ -59,6 +59,7 @@ class PlayStateResponse(ResponseModel):
     play_progress_pct: int
     play_number: int
     cycle_number: int
+    click_cap: int
     result_type: str | None
     win_amount: MoneyOut
     current_balance: MoneyOut

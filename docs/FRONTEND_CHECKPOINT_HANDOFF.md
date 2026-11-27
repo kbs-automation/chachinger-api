@@ -1,6 +1,6 @@
 # Frontend handoff — Checkpoint API (shipped on `main`)
 
-Backend: `chachinger-api` **`main`** (`dd68060`+).  
+Backend: `chachinger-api` **`main`** (includes Hard Exit terminal fix + restore fields; see latest push).  
 Requires migration **`0009`** on the environment you hit.
 
 Full rules: [CHECKPOINT_API_CONTRACT.md](./CHECKPOINT_API_CONTRACT.md)  
@@ -231,14 +231,22 @@ Do **not** reuse the original idempotency key for a correction.
 
 ---
 
-## Play restore fields
+## Play / session restore fields
 
-`GET /api/v1/plays/{play_id}`:
+After restart:
 
-| Field | Meaning |
-|---|---|
-| `pending_checkpoint` | Same shape as GET checkpoint when pending/needs_review; else `null` |
-| `poor_count` | Current per-play poor counter |
+1. `GET /api/v1/sessions?status=active` (or `GET /sessions/{id}` if you still have the id)  
+2. Read `active_play_id`  
+3. `GET /api/v1/plays/{active_play_id}` → `click_cap`, `pending_checkpoint`, `poor_count`
+
+| Endpoint | Field | Meaning |
+|---|---|---|
+| `GET /sessions/{id}` (and list) | `active_play_id` | Active play on that session, or `null` |
+| `GET /plays/{id}` | `click_cap` | Authorized endpoint / click cap for the play |
+| `GET /plays/{id}` | `pending_checkpoint` | Same shape as GET checkpoint when pending/needs_review; else `null` |
+| `GET /plays/{id}` | `poor_count` | Current per-play poor counter |
+
+Do **not** end an active session on `409 session_already_active` and start a new one — resume via `active_play_id` instead.
 
 ---
 

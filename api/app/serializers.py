@@ -1,3 +1,5 @@
+import uuid
+
 from app.engine.zone_maps import PLAYS_PER_CYCLE
 from app.models import GameSession, User
 from app.schemas.auth import UserProfile
@@ -27,7 +29,9 @@ def current_play_number(session: GameSession) -> int:
     return ((count - 1) % PLAYS_PER_CYCLE) + 1 if count > 0 else 1
 
 
-def to_session_out(session: GameSession) -> SessionOut:
+def to_session_out(
+    session: GameSession, *, active_play_id: uuid.UUID | None = None
+) -> SessionOut:
     return SessionOut(
         id=session.id,
         p1_mode=session.p1_mode,
@@ -44,6 +48,7 @@ def to_session_out(session: GameSession) -> SessionOut:
         cycle_number=session.cycle_number,
         execution_grade=session.execution_grade,
         selected_route=session.pending_route,
+        active_play_id=active_play_id,
         started_at=session.started_at,
         ended_at=session.ended_at,
     )

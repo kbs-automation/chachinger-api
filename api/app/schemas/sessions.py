@@ -49,5 +49,7 @@ class SessionOut(ResponseModel):
     cycle_number: int
     execution_grade: str | None
     selected_route: str | None = None
+    # Active play on this session (restore after restart); null if none.
+    active_play_id: uuid.UUID | None = None
     started_at: datetime
     ended_at: datetime | None
